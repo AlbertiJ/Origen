@@ -1,0 +1,55 @@
+# === Datos sensibles (NUNCA subir) ===
+# Credenciales, claves y secretos
+*.key
+*.pem
+*.ppk
+*.pfx
+*.p12
+id_rsa
+id_rsa.*
+*.ovpn
+.env
+.env.*
+secrets.*
+credentials.*
+passwords.*
+*.kdbx
+
+# Flags de CTF y notas con datos reales
+flag.txt
+flags.txt
+*.flag
+loot/
+botin/
+
+# Capturas de red y volcados (pueden contener datos privados)
+*.pcap
+*.pcapng
+*.cap
+*.dmp
+*.raw
+
+# Wordlists y diccionarios pesados (mejor enlazarlos, no subirlos)
+*.lst
+rockyou*.txt
+wordlists/
+
+# === Entornos y temporales ===
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+
+# === Herramientas / salidas ===
+nmap-*.xml
+nmap-*.gnmap
+*.nessus
+output/
+resultados/
