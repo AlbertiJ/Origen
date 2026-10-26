@@ -1,0 +1,18 @@
+# dependencias
+/node_modules
+
+# build de Next.js
+/.next
+/out
+
+# entorno
+.env
+.env.*
+
+# logs y temporales
+*.log
+.DS_Store
+
+# typescript
+next-env.d.ts
+*.tsbuildinfo

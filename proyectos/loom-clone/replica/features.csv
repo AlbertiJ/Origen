@@ -1,0 +1,29 @@
+feature,prioridad,estado,notas
+Registro con email,must,pending,verificacion por email
+Login con Google (OAuth),must,pending,API oficial de Google
+Grabar pantalla completa,must,pending,getDisplayMedia / MediaRecorder
+Grabar ventana o pestaña,must,pending,
+Burbuja de camara,should,pending,webcam overlay
+Grabar audio de microfono,must,pending,
+Grabar audio del sistema,should,pending,limitado en algunos navegadores
+Cuenta regresiva antes de grabar,could,pending,UX
+Pausar y reanudar grabacion,should,pending,
+Subida automatica a la nube,must,pending,storage + procesamiento
+Pagina del video con link compartible,must,pending,flujo estrella
+Reproductor propio con barra de progreso,must,pending,
+Recortar video (trim),should,pending,edicion basica
+Miniatura personalizada,could,pending,
+Transcripcion automatica,should,pending,servicio speech-to-text
+Subtitulos (closed captions),could,pending,derivado de transcripcion
+Comentarios con timestamp,should,pending,hilos
+Reacciones con emoji,could,pending,
+Biblioteca de videos,must,pending,CRUD
+Carpetas,should,pending,
+Busqueda de videos,should,pending,
+Control de privacidad por video,must,pending,publico/privado/workspace
+Analiticas de vistas (viewers, % visto),should,pending,tracking de eventos
+Workspaces con miembros y roles,should,pending,owner/admin/member
+Compartir por Slack / Gmail,could,pending,APIs oficiales + tus claves
+Embed del video,could,pending,iframe
+Planes y limites (free/pago),should,pending,gating + pagos
+Pagos (Stripe),should,pending,

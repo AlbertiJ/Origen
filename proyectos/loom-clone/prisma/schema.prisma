@@ -1,0 +1,93 @@
+// Schema para la FASE 2 (backend). Todavía no está conectado en el MVP.
+// Ver replica/architecture.md. Requiere: Postgres + `npx prisma migrate dev`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  name        String?
+  avatarUrl   String?
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+  videos      Video[]
+  comments    Comment[]
+}
+
+model Workspace {
+  id          String       @id @default(cuid())
+  name        String
+  plan        String       @default("free")
+  createdAt   DateTime     @default(now())
+  memberships Membership[]
+  videos      Video[]
+  folders     Folder[]
+}
+
+model Membership {
+  id          String    @id @default(cuid())
+  userId      String
+  workspaceId String
+  role        String    @default("member")
+  user        User      @relation(fields: [userId], references: [id])
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@unique([userId, workspaceId])
+}
+
+model Video {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  ownerId      String
+  title        String    @default("Grabación sin título")
+  durationSec  Int       @default(0)
+  status       String    @default("processing")
+  visibility   String    @default("private")
+  storageKey   String?
+  thumbnailKey String?
+  folderId     String?
+  createdAt    DateTime  @default(now())
+  workspace    Workspace @relation(fields: [workspaceId], references: [id])
+  owner        User      @relation(fields: [ownerId], references: [id])
+  folder       Folder?   @relation(fields: [folderId], references: [id])
+  comments     Comment[]
+  views        View[]
+}
+
+model Folder {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  parentId    String?
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+  videos      Video[]
+}
+
+model Comment {
+  id           String   @id @default(cuid())
+  videoId      String
+  userId       String?
+  guestName    String?
+  timestampSec Int      @default(0)
+  body         String
+  parentId     String?
+  createdAt    DateTime @default(now())
+  video        Video    @relation(fields: [videoId], references: [id])
+  user         User?    @relation(fields: [userId], references: [id])
+}
+
+model View {
+  id          String   @id @default(cuid())
+  videoId     String
+  viewerId    String?
+  percentSeen Int      @default(0)
+  createdAt   DateTime @default(now())
+  video       Video    @relation(fields: [videoId], references: [id])
+}
