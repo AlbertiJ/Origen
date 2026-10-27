@@ -20,6 +20,25 @@
 | **Grabar offline y subir después** | Guarda local y sube cuando hay red | 🟡 local ya; subir = fase 2 |
 | **Ícono en bandeja (tray)** | Acceso rápido desde la barra del sistema | 🟡 posible (`Tray`) |
 
+## 🎛️ Detalles vistos en los ajustes de Loom desktop
+
+- **Enhance:** touch-up appearance, auto lighting, noise filter, ocultar controles de grabación.
+- **Video & audio:** flip camera, *persist camera bubble location*, use system audio, audio en mono, fallback recorder, **countdown on/off**.
+- **Preferences:** cuenta (login), launch at startup, auto-update, meeting reminders.
+- **Notes:** nota de texto flotante como guion/teleprompter. *Observación:* al activar la nota flotante, la captura se comporta distinto (la nota no se graba).
+- **Acceso del video:** Public / Open / Restricted (visibilidad del link — esto es de la nube, fase 2).
+- **Atajos de teclado globales:**
+  | Acción | Atajo (default) |
+  |---|---|
+  | Start/stop | Ctrl+Shift+L |
+  | Pause/unpause | Alt+Shift+P |
+  | Cancel | Alt+Shift+C |
+  | Restart | Ctrl+Shift+R |
+  | Draw | Ctrl+Shift+D |
+  | Confetti | Ctrl+Alt+C |
+  | Captura área | Ctrl+Shift+2 |
+  | Captura full-screen | Ctrl+Shift+1 |
+
 ## 🎯 Prioridad para nuestra versión desktop (orden sugerido)
 
 1. ✅ **Empaquetar en ventana propia** (Electron) — base de todo

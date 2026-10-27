@@ -29,10 +29,12 @@ Abrí **http://localhost:3000**.
 > ⚠️ La grabación de pantalla **requiere `localhost` o HTTPS** (es un requisito
 > del navegador por seguridad). En `localhost` funciona sin certificados.
 
-## 🖥️ Como app de ESCRITORIO (Electron)
+## 🖥️ Como app de ESCRITORIO (Electron) — panel flotante
 
-La misma app corre en una ventana propia (Windows/Linux/Mac) con captura
-nativa de pantalla y audio del sistema.
+Como Loom, la app de escritorio es un **menú flotante** (ventana chica, sin
+bordes, transparente y siempre encima) desde donde grabás la pantalla nativa.
+La biblioteca y el reproductor se abren en una ventana normal. El propio panel
+se excluye de la grabación (`setContentProtection`).
 
 ```bash
 npm install
