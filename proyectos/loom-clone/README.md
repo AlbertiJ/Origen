@@ -29,6 +29,26 @@ Abrí **http://localhost:3000**.
 > ⚠️ La grabación de pantalla **requiere `localhost` o HTTPS** (es un requisito
 > del navegador por seguridad). En `localhost` funciona sin certificados.
 
+## 🖥️ Como app de ESCRITORIO (Electron)
+
+La misma app corre en una ventana propia (Windows/Linux/Mac) con captura
+nativa de pantalla y audio del sistema.
+
+```bash
+npm install
+npm run electron:dev     # dev: levanta Next + abre la ventana de Electron
+# o, con build de producción:
+npm run desktop          # build + start + ventana de Electron
+```
+
+- `electron/main.js` abre la ventana y concede la captura de pantalla
+  (en Windows, `audio: "loopback"` captura también el sonido del sistema).
+- La primera vez, `npm install` descarga Electron (~150 MB), así que puede tardar.
+
+> 📦 **Generar instaladores** (`.exe` / `.AppImage`): se hace con
+> `electron-builder` empaquetando el server de Next. Es un paso más avanzado;
+> está anotado como pendiente en `replica/recon-desktop.md`.
+
 ## 🗂️ Estructura
 
 ```
@@ -39,10 +59,14 @@ app/
   video/[id]/page.tsx # reproductor + "compartir link"
 lib/
   storage.ts          # guardado local con IndexedDB
+electron/
+  main.js             # ventana de escritorio + captura nativa
+  preload.js          # puente seguro (contextIsolation)
 prisma/
   schema.prisma       # base de datos (fase 2)
 replica/
-  recon.md            # ingeniería inversa (paso 1)
+  recon.md            # ingeniería inversa web (paso 1)
+  recon-desktop.md    # features del Loom de escritorio (molde)
   architecture.md     # arquitectura (paso 2)
   features.csv        # matriz de features
 ```

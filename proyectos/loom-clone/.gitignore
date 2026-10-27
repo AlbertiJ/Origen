@@ -5,6 +5,10 @@
 /.next
 /out
 
+# empaquetado de Electron
+/dist
+/release
+
 # entorno
 .env
 .env.*

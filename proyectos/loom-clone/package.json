@@ -1,13 +1,17 @@
 {
   "name": "loom-clone",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Clon clean-room de un grabador de pantalla tipo Loom (MVP).",
+  "description": "Clon clean-room de un grabador de pantalla tipo Loom (web + escritorio).",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "electron": "electron electron/main.js",
+    "electron:dev": "concurrently -k \"npm run dev\" \"wait-on http://localhost:3000 && electron electron/main.js\"",
+    "desktop": "npm run build && concurrently -k \"npm run start\" \"wait-on http://localhost:3000 && electron electron/main.js\""
   },
   "dependencies": {
     "next": "14.2.35",
@@ -18,6 +22,9 @@
     "@types/node": "20.14.0",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
-    "typescript": "5.5.4"
+    "concurrently": "8.2.2",
+    "electron": "33.2.0",
+    "typescript": "5.5.4",
+    "wait-on": "8.0.1"
   }
 }
