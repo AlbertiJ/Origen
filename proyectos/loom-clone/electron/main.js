@@ -73,13 +73,26 @@ function createControlWindow() {
 }
 
 app.whenReady().then(() => {
+  const ses = session.defaultSession;
+
   // Habilita getDisplayMedia en Electron: concede la pantalla principal.
   // En Windows `audio: "loopback"` captura también el audio del sistema.
-  session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+  ses.setDisplayMediaRequestHandler((request, callback) => {
     desktopCapturer
       .getSources({ types: ["screen"] })
       .then((sources) => callback({ video: sources[0], audio: "loopback" }))
       .catch(() => callback({}));
+  });
+
+  // Concede CÁMARA y MICRÓFONO (getUserMedia). Sin esto, Electron los niega
+  // en silencio y la grabación queda sin burbuja de cámara ni audio de mic.
+  ses.setPermissionRequestHandler((_wc, permission, callback) => {
+    const allowed = ["media", "audioCapture", "videoCapture", "display-capture"];
+    callback(allowed.includes(permission));
+  });
+  ses.setPermissionCheckHandler((_wc, permission) => {
+    const allowed = ["media", "audioCapture", "videoCapture", "display-capture"];
+    return allowed.includes(permission);
   });
 
   createControlWindow();
