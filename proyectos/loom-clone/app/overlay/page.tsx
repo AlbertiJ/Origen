@@ -154,6 +154,11 @@ export default function OverlayPage() {
 
   const stop = useCallback(() => recorderRef.current?.stop(), []);
 
+  // Abre la ventana de notas flotante (sigue mientras grabás; no se graba).
+  const openNotes = useCallback(() => {
+    window.open("/notes", "recoloom-notes", "width=400,height=440");
+  }, []);
+
   const togglePause = useCallback(() => {
     const rec = recorderRef.current;
     if (!rec) return;
@@ -187,6 +192,7 @@ export default function OverlayPage() {
               🎥 Cámara {withCamera ? "On" : "Off"}
             </label>
             <button className="overlay-rec" onClick={start}>● Grabar</button>
+            <button className="overlay-ghost" onClick={openNotes}>📝 Notas</button>
             <a className="overlay-link" href="/library" target="_blank" rel="noreferrer">Abrir biblioteca →</a>
           </>
         )}
@@ -202,6 +208,7 @@ export default function OverlayPage() {
               <button className="overlay-ghost" onClick={togglePause}>
                 {phase === "paused" ? "▶ Reanudar" : "⏸ Pausar"}
               </button>
+              <button className="overlay-ghost" onClick={openNotes}>📝 Notas</button>
             </div>
           </>
         )}

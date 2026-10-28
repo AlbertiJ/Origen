@@ -25,7 +25,10 @@
 - **Enhance:** touch-up appearance, auto lighting, noise filter, ocultar controles de grabación.
 - **Video & audio:** flip camera, *persist camera bubble location*, use system audio, audio en mono, fallback recorder, **countdown on/off**.
 - **Preferences:** cuenta (login), launch at startup, auto-update, meeting reminders.
-- **Notes:** nota de texto flotante como guion/teleprompter. *Observación:* al activar la nota flotante, la captura se comporta distinto (la nota no se graba).
+- **Notes:** nota de texto flotante como guion/teleprompter — se abre durante la
+  grabación y seguís escribiendo mientras grabás; la nota **no se graba**.
+  ✅ **Implementado** en nuestro clon (`/notes` + ventana flotante con
+  `setContentProtection` en Electron).
 - **Acceso del video:** Public / Open / Restricted (visibilidad del link — esto es de la nube, fase 2).
 - **Atajos de teclado globales:**
   | Acción | Atajo (default) |

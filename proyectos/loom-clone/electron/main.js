@@ -36,19 +36,40 @@ function createControlWindow() {
   // Que el panel flotante NO aparezca dentro de la grabación de pantalla.
   controlWin.setContentProtection(true);
 
-  // La biblioteca y los videos se abren en una ventana normal (con marco).
-  controlWin.webContents.setWindowOpenHandler(({ url }) => ({
-    action: "allow",
-    overrideBrowserWindowOptions: {
-      frame: true,
-      transparent: false,
-      alwaysOnTop: false,
-      skipTaskbar: false,
-      width: 1100,
-      height: 800,
-      backgroundColor: "#0f1020",
-    },
-  }));
+  // Ventanas que abre el panel:
+  // - /notes  -> flotante, sin bordes, siempre encima (y NO se graba)
+  // - resto   -> biblioteca/video en ventana normal con marco
+  controlWin.webContents.setWindowOpenHandler(({ url }) => {
+    const isNotes = url.includes("/notes");
+    return {
+      action: "allow",
+      overrideBrowserWindowOptions: isNotes
+        ? {
+            frame: false,
+            transparent: true,
+            alwaysOnTop: true,
+            skipTaskbar: true,
+            width: 400,
+            height: 440,
+          }
+        : {
+            frame: true,
+            transparent: false,
+            alwaysOnTop: false,
+            skipTaskbar: false,
+            width: 1100,
+            height: 800,
+            backgroundColor: "#0f1020",
+          },
+    };
+  });
+
+  // La ventana de notas se excluye de la grabación de pantalla.
+  controlWin.webContents.on("did-create-window", (win, details) => {
+    if (details.url && details.url.includes("/notes")) {
+      win.setContentProtection(true);
+    }
+  });
 }
 
 app.whenReady().then(() => {
