@@ -1,0 +1,409 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centinela — Kit de monitoreo defensivo</title>
+<style>
+  :root{
+    --bg:#e6ded0; --card:#efe8da; --card2:#eae2d2; --ink:#423931; --soft:#8d8273; --line:#d8ccb9;
+    --win:#667a8a; --lin:#a6823f; --hp:#9f6d55; --net:#4d7f7c; --alert:#a0665f; --ok:#5f8468;
+    --code:#4c4337; --codebg:#e3d9c6;
+    --fd:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+    --fb:"Figtree",system-ui,sans-serif; --fm:"JetBrains Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#201d19; --card:#2a2621; --card2:#2f2a24; --ink:#ece3d6; --soft:#a79c8b; --line:#3a342c;
+    --win:#8aa2b4; --lin:#cfa255; --hp:#c58b70; --net:#6faea8; --alert:#cc857f; --ok:#84b08c;
+    --code:#e3d9c6; --codebg:#1b1813;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#201d19; --card:#2a2621; --card2:#2f2a24; --ink:#ece3d6; --soft:#a79c8b; --line:#3a342c;
+    --win:#8aa2b4; --lin:#cfa255; --hp:#c58b70; --net:#6faea8; --alert:#cc857f; --ok:#84b08c;
+    --code:#e3d9c6; --codebg:#1b1813;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.5;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:40px 20px 80px}
+  a{color:inherit}
+
+  /* HERO */
+  .hero{margin-bottom:34px}
+  .kick{font-family:var(--fm);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
+  h1{font-family:var(--fd);font-size:clamp(34px,6vw,52px);line-height:1.02;letter-spacing:-.02em;margin:6px 0 10px}
+  .lead{font-size:clamp(15px,2.4vw,18px);color:var(--soft);max-width:60ch}
+  .lead b{color:var(--ink)}
+  .note{margin-top:14px;font-size:13.5px;color:var(--soft);background:var(--card);border:1px solid var(--line);
+    border-left:4px solid var(--alert);border-radius:10px;padding:10px 14px;max-width:70ch}
+
+  /* NAV pills */
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
+  .nav a{font-family:var(--fm);font-size:12px;text-decoration:none;color:var(--soft);
+    border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card)}
+  .nav a:hover{color:var(--ink);border-color:var(--soft)}
+
+  section{margin-top:40px}
+  h2{font-family:var(--fd);font-size:26px;letter-spacing:-.01em;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+  h2 .d{width:12px;height:12px;border-radius:50%}
+  .h2sub{color:var(--soft);font-size:14px;margin-bottom:18px}
+
+  /* ESTADO grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px}
+  .tile .t{font-family:var(--fm);font-size:13px;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:7px}
+  .tile .t code{font-family:var(--fm);font-size:12.5px}
+  .tile p{font-size:13px;color:var(--soft);margin-top:6px}
+  .pill{font-family:var(--fm);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
+  .pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+  .pill.wip{color:var(--lin);border-color:color-mix(in srgb,var(--lin) 45%,transparent)}
+  .pill.todo{color:var(--soft)}
+
+  /* ROADMAP */
+  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:720px){.road{grid-template-columns:1fr}}
+  .col{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+  .col h3{font-family:var(--fm);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;color:var(--soft)}
+  .col.done{border-top:4px solid var(--ok)} .col.wip{border-top:4px solid var(--lin)} .col.next{border-top:4px solid var(--win)}
+  .col ul{list-style:none} .col li{font-size:13.5px;padding:6px 0 6px 20px;position:relative;border-top:1px solid var(--line)}
+  .col li:first-child{border-top:none}
+  .col li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--soft)}
+  .col.done li::before{background:var(--ok)} .col.wip li::before{background:var(--lin)} .col.next li::before{background:var(--win)}
+
+  /* HISTORIAS */
+  .story{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;margin:16px 0;
+    border-left:5px solid var(--edge,var(--win))}
+  .story .head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .story .num{font-family:var(--fd);font-size:30px;color:var(--edge);line-height:1;font-weight:700}
+  .story h3{font-family:var(--fd);font-size:21px;letter-spacing:-.01em;flex:1;min-width:200px}
+  .story .os{font-family:var(--fm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--edge);
+    border:1px solid color-mix(in srgb,var(--edge) 40%,transparent);border-radius:999px;padding:3px 9px}
+  .story .reveal{font-size:14.5px;color:var(--ink);margin:12px 0 4px}
+  .story .reveal b{color:var(--edge)}
+  .story .why{font-size:13.5px;color:var(--soft);margin-bottom:12px}
+  .story .mitre{font-family:var(--fm);font-size:11px;color:var(--alert);font-weight:600}
+  .lab{font-family:var(--fm);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);
+    margin:14px 0 6px;display:flex;align-items:center;gap:7px}
+  .lab .sq{width:9px;height:9px;border-radius:2px}
+  .lab.mon .sq{background:var(--net)} .lab.snap .sq{background:var(--lin)}
+  pre{background:var(--codebg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;
+    font-family:var(--fm);font-size:12.5px;color:var(--code);line-height:1.6;margin:0}
+  pre .c{color:var(--soft)}
+  .foot{margin-top:50px;border-top:1px solid var(--line);padding-top:18px;color:var(--soft);font-size:13px;font-family:var(--fm)}
+  .toggle{position:fixed;top:14px;right:14px;font-family:var(--fm);font-size:11px;background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--soft);cursor:pointer;z-index:9}
+</style></head>
+<body>
+<button class="toggle" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">◐ tema</button>
+<div class="wrap">
+
+<div class="hero">
+  <div class="kick">Centinela · kit de monitoreo defensivo</div>
+  <h1>Ver lo que pasa en tu máquina — antes que otro.</h1>
+  <p class="lead">Un kit para <b>vigilar tu propio equipo</b>: quién intenta entrar, con quién habla tu PC, qué se conectó por USB y qué dejó montado un atacante. Todo con comandos que ya tenés en Windows y Linux. Abajo: cómo quedó armado, qué falta, y <b>10 historias</b> — cada una termina con dos scripts listos para pegar.</p>
+  <div class="note"><b>Regla de oro:</b> esto se corre solo en equipos propios o con autorización por escrito (Ley 26.388). Monitoreás tu casa, no la del vecino. Los datos que recolectás son personales → tratalos con cuidado (Ley 25.326).</div>
+  <div class="nav">
+    <a href="#estado">Estado del kit</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#historias">10 historias</a>
+    <a href="#como">Cómo se usan los scripts</a>
+  </div>
+</div>
+
+<!-- ESTADO -->
+<section id="estado">
+  <h2><span class="d" style="background:var(--ok)"></span>Estado del kit</h2>
+  <div class="h2sub">Lo que ya está armado y dónde vive (<code>C:\Users\juan\Downloads\AUDITORIA SOBRE SO</code>).</div>
+  <div class="grid">
+    <div class="tile"><div class="t"><code>README.md</code> <span class="pill ok">listo</span></div><p>Guía del kit: qué hace cada pieza y en qué orden usarla.</p></div>
+    <div class="tile"><div class="t"><code>monitor-windows.ps1</code> <span class="pill ok">listo</span></div><p>Chequeo rápido de Windows: conexiones, logins fallidos, tareas raras.</p></div>
+    <div class="tile"><div class="t"><code>monitor-linux.sh</code> <span class="pill ok">listo</span></div><p>Lo mismo para Linux: SSH, auth.log, puertos a la escucha.</p></div>
+    <div class="tile"><div class="t"><code>panel.html</code> <span class="pill ok">listo</span></div><p>Panel visual para leer los resultados de un vistazo.</p></div>
+    <div class="tile"><div class="t"><code>chuleta-comandos.png</code> <span class="pill ok">listo</span></div><p>Cheat-sheet de una página: comando + qué hace, Windows y Linux.</p></div>
+    <div class="tile"><div class="t"><code>comandos-auditoria-SO.xlsx</code> <span class="pill ok">listo</span></div><p>Planilla maestra: 44 comandos Windows + 38 Linux, con fase, rol y fuente.</p></div>
+    <div class="tile"><div class="t"><code>comanderia.html</code> <span class="pill ok">listo</span></div><p>La versión completa navegable de la cheat-sheet.</p></div>
+    <div class="tile"><div class="t"><code>centinela-24-7.ps1</code> <span class="pill wip">nuevo</span></div><p>Vigilancia continua: junta las 10 historias en un solo vigía.</p></div>
+    <div class="tile"><div class="t"><code>centinela-recon.ps1</code> <span class="pill wip">nuevo</span></div><p>Foto del momento: corre todas las recolecciones y arma un informe.</p></div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <h2><span class="d" style="background:var(--win)"></span>Roadmap</h2>
+  <div class="h2sub">De dónde venimos y hacia dónde va el kit.</div>
+  <div class="road">
+    <div class="col done"><h3>✓ Hecho</h3><ul>
+      <li>Comandería en cards + cheat-sheet imagen</li>
+      <li>Planilla maestra Windows/Linux (82 comandos)</li>
+      <li>Scripts de chequeo rápido + panel</li>
+      <li>Comandos verificados de los reels (BadUSB, Defender, firewall, contraseñas)</li>
+      <li>IDs MITRE corregidos (T1562.004, T1562.001, T1200)</li>
+      <li>HoneyGate: 6 fallas de seguridad corregidas → PR #1</li>
+    </ul></div>
+    <div class="col wip"><h3>◐ En curso</h3><ul>
+      <li>Esta landing + las 10 historias con scripts</li>
+      <li>centinela-24-7.ps1 y centinela-recon.ps1</li>
+      <li>Volcar el kit al repo de proyectos en GitHub</li>
+      <li>Merge del PR #1 de HoneyGate (queda de tu lado)</li>
+    </ul></div>
+    <div class="col next"><h3>→ Próximo</h3><ul>
+      <li>Honeypot real (Cowrie) en una VM de prueba</li>
+      <li>Alertas por Telegram/mail cuando salta algo</li>
+      <li>Fundamentos Kali/Linux como chuleta aparte</li>
+      <li>Log4Shell: ficha de referencia + detección</li>
+      <li>Panel que lea los CSV del 24/7 en vivo</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- HISTORIAS -->
+<section id="historias">
+  <h2><span class="d" style="background:var(--alert)"></span>10 historias</h2>
+  <div class="h2sub">Cada una: el gancho, qué revela, y dos scripts — <b style="color:var(--net)">vigía 24/7</b> y <b style="color:var(--lin)">foto del momento</b>. Reemplazá lo que está entre <code>&lt;...&gt;</code>.</div>
+
+  <!-- H1 -->
+  <div class="story" style="--edge:var(--alert)">
+    <div class="head"><span class="num">01</span><h3>¿Alguien probó tu contraseña anoche?</h3><span class="os">Windows + Linux</span></div>
+    <p class="reveal">Cada vez que alguien falla al entrar, Windows anota un <b>evento 4625</b>. Diez por minuto desde la misma IP = alguien está adivinando tu clave a lo bruto. <span class="mitre">MITRE T1110 · Brute Force</span></p>
+    <p class="why">Si ves muchos fallidos y después UNO exitoso (4624) desde esa misma IP: entraron. Ahí cambiás la clave ya.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — cuenta fallidos por IP y avisa</div>
+<pre><span class="c"># Windows · guarda cada 5 min quién falló y desde dónde</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+while ($true) {
+  Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} -MaxEvents 100 -EA SilentlyContinue |
+    ForEach-Object { [pscustomobject]@{ Hora=$_.TimeCreated; Usuario=$_.Properties[5].Value; IP=$_.Properties[19].Value } } |
+    Export-Csv "$dir\4625.csv" -Append -NoTypeInformation -Encoding UTF8
+  Start-Sleep 300
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — top IPs atacantes de hoy</div>
+<pre><span class="c"># Windows</span>
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625;StartTime=(Get-Date).AddDays(-1)} -EA SilentlyContinue |
+  ForEach-Object { $_.Properties[19].Value } | Group-Object | Sort-Object Count -Descending |
+  Select-Object Count,Name -First 10
+<span class="c"># Linux</span>
+grep "Failed password" /var/log/auth.log | grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' | sort | uniq -c | sort -rn | head</pre>
+  </div>
+
+  <!-- H2 -->
+  <div class="story" style="--edge:var(--win)">
+    <div class="head"><span class="num">02</span><h3>¿Con quién habla tu PC ahora mismo?</h3><span class="os">Windows + Linux</span></div>
+    <p class="reveal">Tu máquina abre conexiones todo el tiempo. La pregunta real es: <b>¿el programa que conecta está firmado?</b> Un proceso sin firma, corriendo desde <code>Temp</code> o <code>AppData</code> y hablando a un puerto raro (4444), es una bandera roja.</p>
+    <p class="why">Firma válida = lo hizo una empresa conocida. Sin firma + ubicación rara = sospechoso.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — foto de conexiones cada 10 min, marca sin firma</div>
+<pre><span class="c"># Windows</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+while ($true) {
+  Get-NetTCPConnection -State Established -EA SilentlyContinue | ForEach-Object {
+    $p = Get-Process -Id $_.OwningProcess -EA SilentlyContinue
+    $f = if ($p.Path) { (Get-AuthenticodeSignature $p.Path).Status } else { 'SinRuta' }
+    [pscustomobject]@{ Hora=(Get-Date); Remota="$($_.RemoteAddress):$($_.RemotePort)"; Proceso=$p.Name; Firma=$f }
+  } | Export-Csv "$dir\conexiones.csv" -Append -NoTypeInformation -Encoding UTF8
+  Start-Sleep 600
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — conexiones actuales con programa y firma</div>
+<pre><span class="c"># Windows</span>
+Get-NetTCPConnection -State Established | ForEach-Object {
+  $p = Get-Process -Id $_.OwningProcess -EA SilentlyContinue
+  [pscustomobject]@{ Remota="$($_.RemoteAddress):$($_.RemotePort)"; Proceso=$p.Name;
+    Firma=$(if($p.Path){(Get-AuthenticodeSignature $p.Path).Status}else{'?'}) }
+} | Sort-Object Firma | Format-Table -Auto
+<span class="c"># Linux</span>
+ss -tunp</pre>
+  </div>
+
+  <!-- H3 -->
+  <div class="story" style="--edge:var(--hp)">
+    <div class="head"><span class="num">03</span><h3>El ventilador USB que te regalaron</h3><span class="os">Windows + Linux</span></div>
+    <p class="reveal">Un USB barato puede hacerse pasar por <b>teclado</b> y tipear solo, a 1000 teclas por segundo, un comando que te roba todo. Se llama <b>BadUSB</b>. Tu PC lo ve como un teclado más. <span class="mitre">MITRE T1200 · Hardware Additions</span></p>
+    <p class="why">Si enchufás un "ventilador" y de golpe aparece un segundo teclado en la lista: no es un ventilador.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — avisa si aparece un teclado nuevo</div>
+<pre><span class="c"># Windows · compara el inventario de teclados cada minuto</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+$base = (Get-PnpDevice -Class Keyboard -PresentOnly).InstanceId
+while ($true) {
+  $ahora = (Get-PnpDevice -Class Keyboard -PresentOnly).InstanceId
+  $nuevos = $ahora | Where-Object { $_ -notin $base }
+  if ($nuevos) { "$(Get-Date)  TECLADO NUEVO: $nuevos" | Tee-Object "$dir\badusb.log" -Append }
+  $base = $ahora; Start-Sleep 60
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — inventario de teclados / HID</div>
+<pre><span class="c"># Windows</span>
+Get-PnpDevice -Class Keyboard -PresentOnly | Select-Object FriendlyName, InstanceId
+<span class="c"># ¿quién enchufó un USB y cuándo? (evento 6416 = dispositivo nuevo)</span>
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=6416} -MaxEvents 20 -EA SilentlyContinue | Select TimeCreated,Message
+<span class="c"># Linux</span>
+lsusb; dmesg | grep -i usb | tail</pre>
+  </div>
+
+  <!-- H4 -->
+  <div class="story" style="--edge:var(--net)">
+    <div class="head"><span class="num">04</span><h3>El intruso invisible en tu WiFi</h3><span class="os">Windows + Linux</span></div>
+    <p class="reveal">¿Cuántos aparatos hay en tu red <b>ahora mismo</b>? Un barrido rápido te devuelve cada IP viva y su MAC. Una MAC que no reconocés = alguien se colgó de tu WiFi.</p>
+    <p class="why">Los 3 primeros pares de la MAC dicen el fabricante → buscalos en <code>maclookup.app</code>. Si dice una marca de cámara o celular que no tenés, revisá.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — barrido periódico, avisa MAC nueva</div>
+<pre><span class="c"># Windows · ajustá 192.168.1 a tu red</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+$red = "192.168.1"; $conocidas = @()
+while ($true) {
+  1..254 | ForEach-Object { Test-Connection "$red.$_" -Count 1 -Quiet -EA SilentlyContinue | Out-Null }
+  $macs = (arp -a | Select-String "$red\.") -replace '\s+',' '
+  $macs | Where-Object { $_ -notin $conocidas } | ForEach-Object { "$(Get-Date) NUEVO: $_" | Tee-Object "$dir\wifi.log" -Append }
+  $conocidas = $macs; Start-Sleep 900
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — quién está en la red</div>
+<pre><span class="c"># Windows</span>
+$red="192.168.1"; 1..254 | ForEach-Object { Start-Job { Test-Connection "$using:red.$using:_" -Count 1 -Quiet } } | Out-Null
+Start-Sleep 3; arp -a | Select-String "$red\."
+<span class="c"># Linux</span>
+for i in $(seq 1 254); do ping -c1 -W1 192.168.1.$i &>/dev/null & done; wait; ip neigh</pre>
+  </div>
+
+  <!-- H5 -->
+  <div class="story" style="--edge:var(--win)">
+    <div class="head"><span class="num">05</span><h3>Tu antivirus tiene agujeros que vos no pusiste</h3><span class="os">Windows</span></div>
+    <p class="reveal">Windows Defender te deja marcar carpetas "de confianza" que <b>no revisa nunca</b>. El malware moderno (njRAT, QakBot) se agrega solo a esa lista y así queda invisible. <span class="mitre">MITRE T1562.001 · Disable or Modify Tools</span></p>
+    <p class="why">Si en las exclusiones aparece una carpeta de Descargas, Temp o AppData que vos no pusiste: alguien la metió.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — avisa si cambian las exclusiones</div>
+<pre><span class="c"># Windows · corré PowerShell como administrador</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+$base = (Get-MpPreference).ExclusionPath -join '|'
+while ($true) {
+  $ahora = (Get-MpPreference).ExclusionPath -join '|'
+  if ($ahora -ne $base) { "$(Get-Date) CAMBIO EN EXCLUSIONES: $ahora" | Tee-Object "$dir\defender.log" -Append; $base=$ahora }
+  Start-Sleep 300
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — exclusiones actuales</div>
+<pre><span class="c"># Windows (admin)</span>
+Get-MpPreference | Select-Object ExclusionPath, ExclusionProcess, ExclusionExtension | Format-List
+<span class="c"># ¿Defender está encendido y al día?</span>
+Get-MpComputerStatus | Select AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureAge</pre>
+  </div>
+
+  <!-- H6 -->
+  <div class="story" style="--edge:var(--win)">
+    <div class="head"><span class="num">06</span><h3>La puerta que alguien abrió en tu firewall</h3><span class="os">Windows</span></div>
+    <p class="reveal">El firewall puede tener una regla que deja <b>entrar</b> a un programa guardado en tu carpeta de usuario. Los troyanos como njRAT se auto-agregan una regla así para que vos no los bloquees. <span class="mitre">MITRE T1562.004 · Disable or Modify System Firewall</span></p>
+    <p class="why">Reglas "permitir entrante" apuntando a un <code>.exe</code> en <code>\Users\...\AppData</code> casi nunca son legítimas.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — avisa regla allow nueva hacia \Users\</div>
+<pre><span class="c"># Windows (admin)</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+function Sosp { Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True |
+  Get-NetFirewallApplicationFilter | Where-Object Program -like "*\Users\*" | Select -Expand Program }
+$base = Sosp
+while ($true) {
+  $nuevas = Sosp | Where-Object { $_ -notin $base }
+  if ($nuevas) { "$(Get-Date) REGLA NUEVA: $nuevas" | Tee-Object "$dir\firewall.log" -Append }
+  $base = Sosp; Start-Sleep 300
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — reglas allow sospechosas</div>
+<pre><span class="c"># Windows (admin)</span>
+Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True |
+  Get-NetFirewallApplicationFilter | Where-Object Program -like "*\Users\*" |
+  Select-Object Program</pre>
+  </div>
+
+  <!-- H7 -->
+  <div class="story" style="--edge:var(--hp)">
+    <div class="head"><span class="num">07</span><h3>Tus contraseñas del navegador, a la vista en 10 segundos</h3><span class="os">Windows</span></div>
+    <p class="reveal">Si tu usuario de Windows <b>no tiene clave</b>, cualquiera que se siente en tu silla abre <code>chrome://password-manager/passwords</code> y las ve todas, sin pedir nada. El candado del navegador vale lo que valga tu clave de sesión.</p>
+    <p class="why">Esto es más higiene que caza: la defensa es tener clave de Windows, bloqueo automático y, si podés, BitLocker.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — avisa si la sesión queda sin bloquear</div>
+<pre><span class="c"># Windows · registra bloqueos/desbloqueos (eventos 4800/4801)</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+while ($true) {
+  Get-WinEvent -FilterHashtable @{LogName='Security';Id=4800,4801;StartTime=(Get-Date).AddMinutes(-6)} -EA SilentlyContinue |
+    Select TimeCreated,Id | Export-Csv "$dir\bloqueo.csv" -Append -NoTypeInformation -Encoding UTF8
+  Start-Sleep 300
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — estado de seguridad local</div>
+<pre><span class="c"># Windows · ¿tu cuenta tiene clave? ¿hay bloqueo por inactividad?</span>
+net user $env:USERNAME | Select-String "contrase|Password"
+powercfg /q SCHEME_CURRENT SUB_NONE CONSOLELOCK 2&gt;$null
+<span class="c"># ¿BitLocker cifrando el disco?</span>
+Get-BitLockerVolume -EA SilentlyContinue | Select MountPoint, VolumeStatus, ProtectionStatus</pre>
+  </div>
+
+  <!-- H8 -->
+  <div class="story" style="--edge:var(--win)">
+    <div class="head"><span class="num">08</span><h3>El inquilino que siempre vuelve</h3><span class="os">Windows + Linux</span></div>
+    <p class="reveal">Matás el proceso malo y al reiniciar vuelve. ¿Por qué? Dejó una <b>tarea programada</b> que lo relanza. El 99% de las tareas legítimas son de Microsoft; una que no lo es y arranca un <code>.exe</code> raro es la soga de la que tirar. <span class="mitre">MITRE T1053.005 · Scheduled Task</span></p>
+    <p class="why">Orden correcto: primero borrás la tarea (<code>Unregister-ScheduledTask</code>), después matás el proceso. Al revés, revive.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — avisa tarea no-Microsoft nueva</div>
+<pre><span class="c"># Windows</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+function Tareas { (Get-ScheduledTask | Where-Object TaskPath -notlike "\Microsoft\*").TaskName }
+$base = Tareas
+while ($true) {
+  $nuevas = Tareas | Where-Object { $_ -notin $base }
+  if ($nuevas) { "$(Get-Date) TAREA NUEVA: $nuevas" | Tee-Object "$dir\tareas.log" -Append }
+  $base = Tareas; Start-Sleep 300
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — tareas no-Microsoft y qué ejecutan</div>
+<pre><span class="c"># Windows</span>
+Get-ScheduledTask | Where-Object TaskPath -notlike "\Microsoft\*" | ForEach-Object {
+  [pscustomobject]@{ Tarea=$_.TaskName; Ejecuta=($_.Actions.Execute -join ', ') }
+} | Format-Table -Auto
+<span class="c"># Linux · tareas y servicios</span>
+crontab -l 2&gt;/dev/null; systemctl list-timers --all</pre>
+  </div>
+
+  <!-- H9 -->
+  <div class="story" style="--edge:var(--alert)">
+    <div class="head"><span class="num">09</span><h3>Quién entró, cuándo y desde dónde</h3><span class="os">Windows + Linux</span></div>
+    <p class="reveal">No todo login es malo, pero cada uno deja rastro. En Windows el <b>evento 4624 tipo 10</b> es un acceso remoto por RDP; el <b>4720</b> es un usuario recién creado. Si no fuiste vos, alguien se está haciendo lugar.</p>
+    <p class="why">Un usuario nuevo (4720) seguido de "agregado a administradores" (4732) a las 3 AM = cuenta trucha con llave maestra.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — logins RDP y usuarios nuevos</div>
+<pre><span class="c"># Windows</span>
+$dir = "$env:USERPROFILE\centinela"; New-Item $dir -ItemType Directory -Force | Out-Null
+while ($true) {
+  Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624,4720,4732;StartTime=(Get-Date).AddMinutes(-11)} -EA SilentlyContinue |
+    Where-Object { $_.Id -ne 4624 -or $_.Properties[8].Value -eq 10 } |
+    Select TimeCreated,Id,@{N='Detalle';E={$_.Properties[5].Value}} |
+    Export-Csv "$dir\logins.csv" -Append -NoTypeInformation -Encoding UTF8
+  Start-Sleep 600
+}</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — sesiones recientes y usuarios creados</div>
+<pre><span class="c"># Windows · logins por RDP del último día</span>
+Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624;StartTime=(Get-Date).AddDays(-1)} -EA SilentlyContinue |
+  Where-Object { $_.Properties[8].Value -eq 10 } | Select TimeCreated,@{N='Usuario';E={$_.Properties[5].Value}}
+<span class="c"># Linux</span>
+last -a | head; echo "--- fallidos ---"; lastb -a | head</pre>
+  </div>
+
+  <!-- H10 -->
+  <div class="story" style="--edge:var(--net)">
+    <div class="head"><span class="num">10</span><h3>El cazador cazado — honeypot + OSINT</h3><span class="os">Linux</span></div>
+    <p class="reveal">En vez de solo defender, ponés un <b>señuelo</b>: un SSH falso (Cowrie) que no lleva a ningún lado. Cada atacante que muerde te deja <b>qué usuario y clave probó</b> y <b>de qué IP viene</b> — y esa IP la geolocalizás.</p>
+    <p class="why">Antes de montarlo: mové tu SSH real a otro puerto. Y el señuelo va <b>contenido</b>, sin salida libre a internet (data control). Nunca uses credenciales o datos de terceros reales adentro.</p>
+    <div class="lab mon"><span class="sq"></span>Vigía 24/7 — el honeypot corriendo + parse de log</div>
+<pre><span class="c"># Linux · Cowrie queda escuchando solo; esto resume lo que cae</span>
+dir=~/centinela; mkdir -p $dir
+while true; do
+  grep 'login attempt' ~/cowrie/var/log/cowrie/cowrie.json 2&gt;/dev/null \
+    | jq -r '"\(.timestamp) \(.src_ip) \(.username)/\(.password)"' &gt;&gt; $dir/honeypot.log
+  sort -u $dir/honeypot.log -o $dir/honeypot.log
+  sleep 600
+done</pre>
+    <div class="lab snap"><span class="sq"></span>Foto — top credenciales probadas + geoloc de IPs</div>
+<pre><span class="c"># Linux · qué claves intentan más</span>
+grep 'login attempt' ~/cowrie/var/log/cowrie/cowrie.json | jq -r '.password' | sort | uniq -c | sort -rn | head
+<span class="c"># de dónde vienen las IPs (geo-recon)</span>
+git clone https://github.com/radioactivetobi/geo-recon.git &amp;&amp; cd geo-recon
+grep 'login attempt' ~/cowrie/var/log/cowrie/cowrie.json | jq -r '.src_ip' | sort -u | while read ip; do python3 geo-recon.py $ip; done</pre>
+  </div>
+</section>
+
+<!-- COMO -->
+<section id="como">
+  <h2><span class="d" style="background:var(--lin)"></span>Cómo se usan los scripts</h2>
+  <div class="h2sub">Dos formas de correrlos, según lo que necesites.</div>
+  <div class="grid">
+    <div class="tile"><div class="t">① Foto del momento</div><p>Pegás el bloque <b style="color:var(--lin)">foto</b> en PowerShell y tenés la respuesta ahora. Ideal para "reviso una vez porque algo anda raro".</p></div>
+    <div class="tile"><div class="t">② Vigía 24/7</div><p>El bloque <b style="color:var(--net)">24/7</b> queda corriendo en un loop y escribe a <code>%USERPROFILE%\centinela\</code>. Dejalo en una ventana aparte o armalo como tarea programada al inicio.</p></div>
+    <div class="tile"><div class="t">③ Todo junto</div><p><code>centinela-recon.ps1</code> corre las 10 fotos y arma un informe; <code>centinela-24-7.ps1</code> es el vigía unificado. Los dos van en la carpeta del kit.</p></div>
+  </div>
+  <div class="note" style="border-left-color:var(--win);margin-top:16px"><b>Permiso de ejecución:</b> si PowerShell bloquea el script, abrilo como admin y corré una vez <code>Set-ExecutionPolicy -Scope Process RemoteSigned</code>. Eso permite scripts solo en esa ventana, sin bajar la seguridad del sistema.</div>
+</section>
+
+<div class="foot">Centinela · kit de monitoreo defensivo · uso solo en equipos propios o autorizados (Ley 26.388) · datos personales → Ley 25.326<br>Comandos verificados · IDs MITRE ATT&amp;CK chequeados · hecho con Juan</div>
+
+</div></body></html>

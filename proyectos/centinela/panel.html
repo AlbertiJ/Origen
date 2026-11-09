@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centinela — Monitor local</title>
+<style>
+  :root{
+    --bg:#0b0f14; --surface:#121820; --surface2:#1a212b; --bd:#223042;
+    --fg:#e6edf3; --muted:#8aa0b5; --faint:#5f7488;
+    --accent:#4aa3ff; --ok:#4bd089; --warn:#f2b650; --crit:#ff5c6c;
+    --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,Roboto,sans-serif;line-height:1.5}
+  header{padding:18px 22px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:700}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .meta{font-size:12px;color:var(--muted);font-family:var(--mono)}
+  main{max-width:1100px;margin:0 auto;padding:22px}
+  .drop{border:1.5px dashed var(--bd);border-radius:14px;padding:30px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--accent);color:var(--fg);background:var(--surface)}
+  .drop input{display:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
+  .card{background:var(--surface);border:1px solid var(--bd);border-radius:14px;padding:16px;overflow:hidden}
+  .card h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .card.wide{grid-column:1/-1}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;font-family:var(--mono)}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+  th{color:var(--faint);font-weight:600;font-size:11px;text-transform:uppercase}
+  tr:hover td{background:var(--surface2)}
+  .bar{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;min-width:60px}
+  .bar>i{display:block;height:100%;background:var(--crit)}
+  .pill{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:.03em}
+  .p-crit{background:rgba(255,92,108,.15);color:var(--crit)}
+  .p-warn{background:rgba(242,182,80,.15);color:var(--warn)}
+  .p-ok{background:rgba(75,208,137,.15);color:var(--ok)}
+  .p-info{background:rgba(74,163,255,.15);color:var(--accent)}
+  .num{font-size:26px;font-weight:800;font-family:var(--mono)}
+  .kpis{display:flex;gap:22px;flex-wrap:wrap}
+  .kpi small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  .empty{color:var(--faint);font-size:12px;font-style:italic}
+  code{font-family:var(--mono);color:var(--warn);word-break:break-all;white-space:normal}
+  .note{font-size:11px;color:var(--faint);margin-top:6px}
+  .sus td{background:rgba(255,92,108,.07)}
+  a.src{color:var(--accent);text-decoration:none;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="dot"></span>
+  <h1>Centinela — Monitor local</h1>
+  <span class="meta" id="meta">cargá un reporte →</span>
+  <span style="flex:1"></span>
+  <label class="src" style="cursor:pointer">cargar JSON<input id="file2" type="file" accept=".json" style="display:none"></label>
+</header>
+<main>
+  <label class="drop" id="drop">
+    Arrastrá acá <b>report-windows.json</b> o <b>report-linux.json</b> (o hacé clic)
+    <input id="file" type="file" accept=".json">
+    <div class="note">Los genera <code>monitor-windows.ps1</code> / <code>monitor-linux.sh</code>. Todo se procesa en tu navegador; nada se sube.</div>
+  </label>
+  <div id="out"></div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+
+function card(title,wide){const c=el('div','card'+(wide?' wide':''));c.appendChild(el('h2',null,esc(title)));return c;}
+function tableFrom(rows,cols,opt={}){
+  if(!rows||!rows.length) return el('div','empty','sin datos');
+  const t=el('table');const thead=el('thead');const tr=el('tr');
+  cols.forEach(c=>tr.appendChild(el('th',null,esc(c.h))));thead.appendChild(tr);t.appendChild(thead);
+  const tb=el('tbody');
+  rows.slice(0,opt.limit||100).forEach(r=>{
+    const row=el('tr');if(opt.susKey&&r[opt.susKey])row.className='sus';
+    cols.forEach(c=>{const td=el('td');td.innerHTML=c.r?c.r(r):esc(r[c.k]);row.appendChild(td);});
+    tb.appendChild(row);
+  });
+  t.appendChild(tb);return t;
+}
+function render(d){
+  const out=$('#out');out.innerHTML='';
+  const m=d.meta||{};
+  $('#meta').textContent=`${(m.origen||'?').toUpperCase()} · ${m.equipo||'?'} · ${m.usuario||''} · ${m.generado||''}`+((m.admin||m.root)?' · privilegiado':'');
+  const grid=el('div','grid');
+
+  // KPIs
+  const k=card('Resumen',true);const kp=el('div','kpis');
+  const kpi=(n,l,cls)=>{const d2=el('div','kpi');d2.innerHTML=`<div class="num" style="color:var(--${cls||'fg'})">${n}</div><small>${l}</small>`;return d2;};
+  const nFail=(d.login_fallidos||[]).reduce((a,x)=>a+(x.intentos||0),0);
+  const nSus=(d.conexiones||[]).filter(c=>c.sospechoso).length;
+  kp.appendChild(kpi((d.login_fallidos||[]).length,'IPs atacando', (d.login_fallidos||[]).length?'crit':'ok'));
+  kp.appendChild(kpi(nFail,'intentos fallidos','warn'));
+  kp.appendChild(kpi((d.logins||[]).length,'logins OK','info'));
+  kp.appendChild(kpi((d.conexiones||[]).length,'conexiones'));
+  if(d.conexiones&&d.conexiones.some(c=>c&&typeof c==='object'&&'sospechoso'in c))kp.appendChild(kpi(nSus,'sospechosas',nSus?'crit':'ok'));
+  if(d.honeypot)kp.appendChild(kpi(d.honeypot.sesiones||0,'sesiones honeypot','warn'));
+  k.appendChild(kp);grid.appendChild(k);
+
+  // Intentos fallidos por IP
+  const maxF=Math.max(1,...(d.login_fallidos||[]).map(x=>x.intentos||0));
+  const cF=card('Intentos fallidos por IP');
+  cF.appendChild(tableFrom(d.login_fallidos,[
+    {h:'IP',k:'ip'},
+    {h:'intentos',r:r=>`${r.intentos} <span class="bar"><i style="width:${Math.round(100*r.intentos/maxF)}%"></i></span>`}
+  ],{limit:15}));
+  grid.appendChild(cF);
+
+  // Logins OK
+  const cL=card('Logins exitosos');
+  const isWin=(m.origen==='windows');
+  cL.appendChild(tableFrom(d.logins, isWin?[
+    {h:'fecha',k:'fecha'},{h:'usuario',k:'usuario'},
+    {h:'tipo',r:r=>r.tipo===10?'<span class="pill p-warn">RDP</span>':'<span class="pill p-info">red</span>'},
+    {h:'IP',k:'ip'}
+  ]:[
+    {h:'usuario',k:'usuario'},{h:'IP',k:'ip'},
+    {h:'método',r:r=>`<span class="pill p-info">${esc(r.metodo)}</span>`}
+  ],{limit:20}));
+  grid.appendChild(cL);
+
+  // Conexiones
+  const cC=card('Conexiones salientes',true);
+  if(d.conexiones&&d.conexiones.length&&typeof d.conexiones[0]==='object'){
+    cC.appendChild(tableFrom(d.conexiones,[
+      {h:'',r:r=>r.sospechoso?'<span class="pill p-crit">!</span>':''},
+      {h:'proceso',k:'proceso'},{h:'pid',k:'pid'},{h:'remoto',k:'remoto'},
+      {h:'comando',r:r=>r.comando?`<code>${esc((r.comando||'').slice(0,120))}</code>`:(r.ruta?esc(r.ruta):'')}
+    ],{limit:60,susKey:'sospechoso'}));
+  } else if(d.conexiones&&d.conexiones.length){
+    cC.appendChild(tableFrom(d.conexiones.map(l=>({l})),[{h:'ss',r:r=>`<code>${esc(r.l)}</code>`}],{limit:60}));
+  } else cC.appendChild(el('div','empty','sin datos'));
+  grid.appendChild(cC);
+
+  // Honeypot (Linux)
+  if(d.honeypot&&d.honeypot.comandos&&d.honeypot.comandos.length){
+    const cH=card('Honeypot — qué tipeó el atacante',true);
+    cH.appendChild(tableFrom(d.honeypot.comandos,[
+      {h:'ts',k:'ts'},{h:'IP',k:'ip'},{h:'comando',r:r=>`<code>${esc(r.cmd)}</code>`}
+    ],{limit:80}));
+    grid.appendChild(cH);
+  }
+
+  // Cambios de usuario / admins (Windows)
+  if((d.cambios_usuario&&d.cambios_usuario.length)||(d.administradores&&d.administradores.length)){
+    const cU=card('Usuarios y administradores');
+    if(d.administradores&&d.administradores.length){
+      cU.appendChild(el('div',null,d.administradores.map(a=>`<span class="pill p-info" style="margin:2px">${esc(a)}</span>`).join('')));
+    }
+    if(d.cambios_usuario&&d.cambios_usuario.length){
+      cU.appendChild(tableFrom(d.cambios_usuario,[{h:'fecha',k:'fecha'},{h:'tipo',r:r=>`<span class="pill p-warn">${esc(r.tipo)}</span>`}],{limit:20}));
+    }
+    grid.appendChild(cU);
+  }
+
+  // Escuchando
+  if(d.escuchando&&d.escuchando.length){
+    const cE=card('Puertos a la escucha');
+    if(typeof d.escuchando[0]==='object')
+      cE.appendChild(tableFrom(d.escuchando,[{h:'puerto',k:'puerto'},{h:'proceso',k:'proceso'},{h:'pid',k:'pid'}],{limit:40}));
+    else
+      cE.appendChild(tableFrom(d.escuchando.map(l=>({l})),[{h:'ss',r:r=>`<code>${esc(r.l)}</code>`}],{limit:40}));
+    grid.appendChild(cE);
+  }
+
+  // WiFi
+  if(d.wifi&&d.wifi.length){
+    const cW=card('WiFi guardado');
+    cW.appendChild(tableFrom(d.wifi,[{h:'red',k:'red'},{h:'clave',r:r=>r.clave?`<code>${esc(r.clave)}</code>`:'<span class="empty">—</span>'}],{limit:40}));
+    cW.appendChild(el('div','note','Borrá las que no uses. Si alguien tocó tu PC sin permiso, cambiá la clave del WiFi desde el router.'));
+    grid.appendChild(cW);
+  }
+
+  out.appendChild(grid);
+}
+function load(file){
+  const r=new FileReader();
+  r.onload=()=>{try{render(JSON.parse(r.result));}catch(e){$('#out').innerHTML='<div class="card"><div class="empty">No pude leer el JSON: '+esc(e.message)+'</div></div>';}};
+  r.readAsText(file);
+}
+['file','file2'].forEach(id=>$('#'+id).addEventListener('change',e=>{if(e.target.files[0])load(e.target.files[0]);}));
+const drop=$('#drop');
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files[0])load(e.dataTransfer.files[0]);});
+</script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<title>Comandería Centinela</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: cheat-sheet de 3 bloques (Windows/Linux/Honeypot), tarjetas en grilla que baja a 1 columna en celular */
+  :root{
+    --bg:#f6f1e7;            /* arena cálida */
+    --surface:#fffaf0;       /* papel */
+    --surface-2:#f0e8d8;     /* arena más densa */
+    --ink:#3a322a;           /* tinta marrón suave */
+    --ink-soft:#7b6f5f;      /* tinta tenue */
+    --line:#e3d8c4;          /* líneas */
+    --win:#6d8aa8;           /* azul pizarra suave (Windows) */
+    --win-bg:#e8eef4;
+    --lin:#c7923e;           /* miel/ámbar (Linux) */
+    --lin-bg:#f6ecd7;
+    --hp:#c07a5b;            /* terracota suave (honeypot) */
+    --hp-bg:#f4e3da;
+    --fix:#6f9e7e;           /* verde salvia suave (mantenimiento) */
+    --fix-bg:#e4efe6;
+    --net:#3f8f93;           /* teal suave (NetScanner / red) */
+    --net-bg:#dcecec;
+    --alert:#b5635f;         /* rosa-ladrillo para eventos de intrusión */
+    --alert-bg:#f3ddd9;
+    --code:#4a4036;
+    --code-bg:#efe7d6;
+    --font-d:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+    --font-b:"Figtree",system-ui,sans-serif;
+    --font-m:"JetBrains Mono",ui-monospace,"Courier New",monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#241f1a; --surface:#2e2820; --surface-2:#38302644; --ink:#efe6d6; --ink-soft:#b3a48f;
+    --line:#43392e; --win:#9fbcd8; --win-bg:#2a3340; --lin:#e2b667; --lin-bg:#3a3020;
+    --hp:#e0a085; --hp-bg:#3d2c24; --fix:#8fc0a0; --fix-bg:#263328; --net:#79b8bc; --net-bg:#223433; --alert:#e59089; --alert-bg:#3d2824;
+    --code:#e4d8c2; --code-bg:#1f1a14; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#241f1a; --surface:#2e2820; --surface-2:#38302644; --ink:#efe6d6; --ink-soft:#b3a48f;
+    --line:#43392e; --win:#9fbcd8; --win-bg:#2a3340; --lin:#e2b667; --lin-bg:#3a3020;
+    --hp:#e0a085; --hp-bg:#3d2c24; --fix:#8fc0a0; --fix-bg:#263328; --net:#79b8bc; --net-bg:#223433; --alert:#e59089; --alert-bg:#3d2824;
+    --code:#e4d8c2; --code-bg:#1f1a14; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-b);line-height:1.5;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-block:clamp(28px,5vw,56px)}
+  header.top{margin-bottom:clamp(24px,4vw,40px)}
+  .kicker{font-family:var(--font-m);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 .5rem}
+  h1{font-family:var(--font-d);font-weight:700;font-size:clamp(1.9rem,5vw,3rem);line-height:1.04;
+    margin:0 0 .6rem;text-wrap:balance;letter-spacing:-.01em}
+  .lede{max-width:60ch;color:var(--ink-soft);font-size:1.02rem;margin:0}
+  .lede b{color:var(--ink);font-weight:600}
+
+  section.block{margin-top:clamp(30px,5vw,50px)}
+  .bhead{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.35rem}
+  .dot{width:.9rem;height:.9rem;border-radius:50%;flex:none}
+  .bhead h2{font-family:var(--font-d);font-size:clamp(1.3rem,3.4vw,1.75rem);margin:0;font-weight:600;
+    letter-spacing:-.01em}
+  .btag{font-family:var(--font-m);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+    padding:.2rem .55rem;border-radius:999px;border:1px solid var(--line)}
+  .bsub{color:var(--ink-soft);margin:.1rem 0 1.1rem;max-width:62ch;font-size:.95rem}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 16px 15px;
+    display:flex;flex-direction:column;gap:.55rem;min-width:0;
+    border-left:4px solid var(--edge,var(--line))}
+  .card .what{font-weight:600;font-size:.98rem;line-height:1.3;color:var(--ink)}
+  .card .desc{color:var(--ink-soft);font-size:.86rem;margin:0}
+  code.cmd{font-family:var(--font-m);font-size:.82rem;background:var(--code-bg);color:var(--code);
+    padding:.45rem .6rem;border-radius:8px;display:block;overflow-x:auto;white-space:pre;
+    border:1px solid var(--line)}
+  .pill{align-self:flex-start;font-family:var(--font-m);font-size:.64rem;letter-spacing:.1em;
+    text-transform:uppercase;padding:.16rem .5rem;border-radius:6px;font-weight:600}
+  .pill.alert{background:var(--alert-bg);color:var(--alert)}
+  .pill.read{background:var(--surface-2);color:var(--ink-soft)}
+
+  /* acentos por bloque */
+  .win .dot{background:var(--win)} .win .card{--edge:var(--win)} .win .btag{color:var(--win)}
+  .lin .dot{background:var(--lin)} .lin .card{--edge:var(--lin)} .lin .btag{color:var(--lin)}
+  .hp  .dot{background:var(--hp)}  .hp  .card{--edge:var(--hp)}  .hp  .btag{color:var(--hp)}
+  .fix .dot{background:var(--fix)} .fix .card{--edge:var(--fix)} .fix .btag{color:var(--fix)}
+  .net .dot{background:var(--net)} .net .card{--edge:var(--net)} .net .btag{color:var(--net)}
+
+  .note{margin-top:clamp(30px,5vw,46px);background:var(--surface-2);border:1px solid var(--line);
+    border-radius:14px;padding:18px 18px;color:var(--ink-soft);font-size:.9rem}
+  .note b{color:var(--ink)}
+  footer{margin-top:34px;color:var(--ink-soft);font-size:.8rem;font-family:var(--font-m);
+    border-top:1px solid var(--line);padding-top:16px}
+  .legend{display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:1rem;font-size:.82rem;color:var(--ink-soft)}
+  .legend span{display:inline-flex;align-items:center;gap:.4rem}
+  .legend i{width:.7rem;height:.7rem;border-radius:50%}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<div class="wrap">
+  <header class="top">
+    <p class="kicker">Centinela · hoja de comandos</p>
+    <h1>Comandería de monitoreo defensivo</h1>
+    <p class="lede">Los comandos del material, ordenados y explicados: qué escribís y <b>qué hace cada uno</b>. Todo es sobre tu propio equipo y de solo lectura, salvo los marcados. Separado en <b>Windows</b>, <b>Linux</b> y <b>Honeypot</b>.</p>
+    <div class="legend">
+      <span><i style="background:var(--win)"></i>Windows</span>
+      <span><i style="background:var(--lin)"></i>Linux</span>
+      <span><i style="background:var(--hp)"></i>Honeypot</span>
+      <span><i style="background:var(--fix)"></i>Mantenimiento</span>
+      <span><i style="background:var(--net)"></i>NetScanner</span>
+      <span><i style="background:var(--alert)"></i>evento de intrusión</span>
+    </div>
+  </header>
+
+  <!-- ============ WINDOWS ============ -->
+  <section class="block win">
+    <div class="bhead"><span class="dot"></span><h2>Windows</h2><span class="btag">PowerShell / CMD</span></div>
+    <p class="bsub">WiFi guardado, caza de intrusos en el Event Log, y qué proceso tiene cada conexión abierta.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="pill read">WiFi · lee</span>
+        <div class="what">Listar redes WiFi guardadas</div>
+        <code class="cmd">netsh wlan show profiles</code>
+        <p class="desc">Muestra todas las redes que tu PC recuerda. Primer paso para auditar cuáles seguís teniendo guardadas.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">WiFi · lee</span>
+        <div class="what">Ver la clave de una red tuya</div>
+        <code class="cmd">netsh wlan show profile name="RED" key=clear</code>
+        <p class="desc">En "Contenido de la clave" aparece la contraseña guardada de esa red. Solo tus propias redes; necesita consola como administrador. <b>Mac:</b> <code style="font-family:var(--font-m)">security find-generic-password -wa "RED"</code> · <b>Linux:</b> <code style="font-family:var(--font-m)">nmcli</code>.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">WiFi · borra</span>
+        <div class="what">Borrar una red que ya no usás</div>
+        <code class="cmd">netsh wlan delete profile name="RED"</code>
+        <p class="desc">Olvida esa red. Útil para sacar WiFi de bares/aeropuertos a las que tu PC se reconectaría sola.</p>
+      </div>
+
+      <div class="card">
+        <span class="pill alert">Evento 4625 · contar</span>
+        <div class="what">¿Cuántos intentos fallidos hay?</div>
+        <code class="cmd">(Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625}).Count</code>
+        <p class="desc">El número de logins fallidos que guarda Windows. <b>Corré PowerShell como administrador:</b> sin admin dice "No se encontraron eventos" aunque los haya. Si como admin también lo dice, tenés 0.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">Evento 4625 · detalle</span>
+        <div class="what">Usuario, tipo y desde dónde</div>
+        <code class="cmd">Get-WinEvent -FilterHashtable @{LogName='Security';Id=4625} |
+Select TimeCreated,@{n='Usuario';e={$_.Properties[5].Value}},@{n='Tipo';e={$_.Properties[10].Value}},@{n='IP';e={$_.Properties[19].Value}}</code>
+        <p class="desc">Si salen muchos, agregá <code style="font-family:var(--font-m)">-MaxEvents 30</code>. <b>Normal:</b> pocos, <b>tipo 2</b> (en el teclado) desde <code style="font-family:var(--font-m)">127.0.0.1</code> o "-" = eras vos equivocándote. Una IP externa repetida = fuerza bruta.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">Evento 4624</span>
+        <div class="what">Login exitoso (ojo al tipo)</div>
+        <code class="cmd">Get-WinEvent -FilterHashtable @{LogName='Security';Id=4624}</code>
+        <p class="desc"><b>Tipo 10 = escritorio remoto (RDP)</b>, tipo 3 = por red. Un tipo 10 que no reconocés es la señal más seria.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">Evento 4720</span>
+        <div class="what">Se creó un usuario nuevo</div>
+        <code class="cmd">Get-WinEvent -FilterHashtable @{LogName='Security';Id=4720}</code>
+        <p class="desc">Un atacante que entró suele crearse su propia cuenta. Si no lo creaste vos, es una bandera roja.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">Evento 4732</span>
+        <div class="what">Usuario agregado a un grupo</div>
+        <code class="cmd">Get-WinEvent -FilterHashtable @{LogName='Security';Id=4732}</code>
+        <p class="desc">Alguien sumó una cuenta a un grupo, p.ej. <b>Administradores</b>. Así se dan privilegios a sí mismos.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">lee</span>
+        <div class="what">¿Quién es administrador?</div>
+        <code class="cmd">net localgroup Administradores</code>
+        <p class="desc">Lista las cuentas con poder total en la PC. Debería haber solo las que vos conocés. (En inglés: <code style="font-family:var(--font-m)">Administrators</code>.)</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">firewall · intrusión</span>
+        <div class="what">Apps que pueden recibir conexiones</div>
+        <code class="cmd">Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True |
+  Get-NetFirewallApplicationFilter |
+  Where-Object Program -like "*\Users\*" |
+  Select-Object Program -Unique</code>
+        <p class="desc">Lista los programas de tu carpeta de usuario autorizados a recibir conexiones entrantes. Normal: juegos, Spotify, Discord, Teams (Spotify y Discord viven en <code style="font-family:var(--font-m)">AppData</code> y es normal). <b>Bandera roja:</b> un nombre que no reconocés en <code style="font-family:var(--font-m)">AppData</code>, <code style="font-family:var(--font-m)">Temp</code> o Descargas, sobre todo marcado como "Pública". Malware como njRAT se autoagrega a esta lista (MITRE ATT&CK <b>T1562.004</b>). Sin admin. Por GUI: Seguridad de Windows → Firewall → Permitir una aplicación.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">defender · exclusiones</span>
+        <div class="what">¿Qué NO analiza el antivirus?</div>
+        <code class="cmd">Get-MpPreference | Select-Object ExclusionPath,ExclusionProcess,ExclusionExtension</code>
+        <p class="desc">Carpetas, procesos y extensiones que Microsoft Defender <b>no escanea</b>. Malware se autoexcluye con una línea (<code style="font-family:var(--font-m)">Add-MpPreference -ExclusionPath</code>) — lo hacen QakBot, XLoader y el ransomware BlackByte. <b>Corré como admin:</b> sin admin dice "N/A: Must be an administrator to view exclusions". Bandera roja: una ruta en <code style="font-family:var(--font-m)">Temp</code>/<code style="font-family:var(--font-m)">AppData</code>/Descargas que no pusiste vos. MITRE ATT&CK <b>T1562.001</b>.</p>
+      </div>
+
+      <div class="card">
+        <span class="pill read">conex. ocultas · 01</span>
+        <div class="what">Ver cada conexión y su proceso</div>
+        <code class="cmd">Get-NetTCPConnection -State Established |
+Select-Object LocalPort,RemoteAddress,RemotePort,OwningProcess</code>
+        <p class="desc">Lista todo lo que tu PC tiene conectado hacia afuera, con el <b>PID</b> del proceso dueño. Un puerto raro (ej. <b>4444</b>) o una IP que no reconocés = a investigar.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">conex. ocultas · 02</span>
+        <div class="what">¿Qué programa es ese proceso?</div>
+        <code class="cmd">Get-Process -Id &lt;PID&gt;</code>
+        <p class="desc">Traducís el PID de la conexión sospechosa a un nombre de programa. Así ves si quien habla a internet es tu navegador o algo que no debería.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">conex. ocultas · 03</span>
+        <div class="what">¿Cómo arrancó ese programa?</div>
+        <code class="cmd">Get-CimInstance Win32_Process -Filter "ProcessId=&lt;PID&gt;" |
+Select-Object Name,CommandLine,ExecutablePath</code>
+        <p class="desc">Te muestra la línea con que se lanzó. Acá se delata: <code style="font-family:var(--font-m)">-w hidden</code> (ventana oculta), rutas en <code style="font-family:var(--font-m)">\Temp\</code>, o una conexión a un puerto como 4444. <b>Funciona sin admin.</b></p>
+      </div>
+      <div class="card">
+        <span class="pill alert">conex. ocultas · 04</span>
+        <div class="what">¿El proceso está firmado?</div>
+        <code class="cmd">(Get-Process NOMBRE).Path
+Get-AuthenticodeSignature (Get-Process NOMBRE).Path</code>
+        <p class="desc">Primero de dónde se ejecuta, después si tiene <b>firma digital</b> válida. <b>Bandera roja:</b> un programa desconocido, corriendo desde <code style="font-family:var(--font-m)">AppData</code> o <code style="font-family:var(--font-m)">Temp</code>, <b>sin firma</b>, que llama a la misma IP una y otra vez. Conexiones + programa en una línea: <code style="font-family:var(--font-m)">Get-NetTCPConnection -State Established | Select RemoteAddress,RemotePort,@{n='Prog';e={(Get-Process -Id $_.OwningProcess).Name}}</code>. Linux: <code style="font-family:var(--font-m)">sudo ss -tunap</code> · Mac: <code style="font-family:var(--font-m)">lsof -i -P -n | grep ESTABLISHED</code>.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">contraseñas · exposición</span>
+        <div class="what">Tus contraseñas del navegador, a la vista</div>
+        <code class="cmd">chrome://password-manager/passwords   (Chrome)
+edge://settings/passwords             (Edge)
+about:logins                          (Firefox)</code>
+        <p class="desc">Pegá la ruta en la barra de direcciones y tocá el <b>ojo</b>. Windows pide tu PIN/clave antes — pero si tu PC <b>no tiene contraseña, salen sin pedir nada</b> (y Chrome las autocompleta solo). Si salen sin pedirte nada, con tu PC abierta cualquiera entra a tu correo.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">contraseñas · proteger</span>
+        <div class="what">Proteger las contraseñas guardadas</div>
+        <code class="cmd">chrome://password-manager/settings → "Usar Windows Hello al rellenar"
+chrome://password-manager/checkup   (filtradas / repetidas)</code>
+        <p class="desc">Chrome: activá <b>"Usar Windows Hello al rellenar contraseñas"</b>. Firefox: Ajustes → Privacidad y seguridad → Contraseñas → <b>"Requerir el inicio de sesión del dispositivo"</b>. El <i>checkup</i> te marca contraseñas filtradas o repetidas.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">BadUSB · HID</span>
+        <div class="what">¿Un USB se hace pasar por teclado?</div>
+        <code class="cmd">Get-PnpDevice -Class Keyboard -PresentOnly</code>
+        <p class="desc">Un USB malicioso (hasta un "ventilador" con chip Arduino) le dice a Windows "soy un teclado" y tipea comandos solo — Windows ni pregunta. El FBI avisó en 2022 de paquetes-regalo con USB. Si ves un teclado que no reconocés: <b>desenchufá, no lo pruebes en otra PC y avisá</b>. Seguimiento: qué se tipeó en Win+R → <code style="font-family:var(--font-m)">Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU'</code>; dispositivos nuevos → evento 6416 (<code style="font-family:var(--font-m)">Get-WinEvent …Id=6416</code>). Linux: <code style="font-family:var(--font-m)">lsusb</code> · Mac: <code style="font-family:var(--font-m)">system_profiler SPUSBDataType</code>. MITRE <b>T1200</b>.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">higiene</span>
+        <div class="what">Bloquear la pantalla al instante</div>
+        <code class="cmd">Win + L</code>
+        <p class="desc">El gesto más barato de seguridad: cada vez que te levantás de la PC. Nadie toca tu sesión abierta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LINUX ============ -->
+  <section class="block lin">
+    <div class="bhead"><span class="dot"></span><h2>Linux</h2><span class="btag">bash / systemd</span></div>
+    <p class="bsub">Quién entró o intentó entrar por SSH, qué conexiones tenés abiertas y tus redes WiFi guardadas.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="pill read">SSH · lee</span>
+        <div class="what">Historial de conexiones SSH</div>
+        <code class="cmd">journalctl -u ssh</code>
+        <p class="desc">El diario del servicio SSH: logins aceptados y fallidos. "sshd anota a quien ya llegó al puerto 22".</p>
+      </div>
+      <div class="card">
+        <span class="pill read">SSH · lee</span>
+        <div class="what">Logins SSH exitosos</div>
+        <code class="cmd">grep "Accepted password" /var/log/auth.log</code>
+        <p class="desc">Quién entró de verdad (usuario, IP, hora). Si ves una IP o usuario que no es tuyo, investigá.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">SSH · intrusión</span>
+        <div class="what">Intentos SSH fallidos</div>
+        <code class="cmd">grep "Failed password" /var/log/auth.log</code>
+        <p class="desc">Los que probaron y erraron. Muchos desde una IP = ataque de diccionario contra tu servidor.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">SSH · lee</span>
+        <div class="what">Filtrar el diario, lo más nuevo primero</div>
+        <code class="cmd">journalctl -u ssh -g "Accepted publickey" -r</code>
+        <p class="desc"><code style="font-family:var(--font-m)">-g</code> busca un texto, <code style="font-family:var(--font-m)">-r</code> ordena del más reciente al más viejo. Control fino del log.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">intrusión</span>
+        <div class="what">Tabla de intentos fallidos</div>
+        <code class="cmd">lastb</code>
+        <p class="desc">"b de bad": lee <code style="font-family:var(--font-m)">/var/log/btmp</code> y arma la tabla de intentos fallidos. Ojo: no registra absolutamente todos.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">lee</span>
+        <div class="what">Sesiones que sí entraron</div>
+        <code class="cmd">last</code>
+        <p class="desc">El reverso de <code style="font-family:var(--font-m)">lastb</code>: quién abrió sesión de verdad y cuándo (desde <code style="font-family:var(--font-m)">/var/log/wtmp</code>).</p>
+      </div>
+      <div class="card">
+        <span class="pill read">conexión · lee</span>
+        <div class="what">Conexiones y puertos abiertos</div>
+        <code class="cmd">ss -tunp</code>
+        <p class="desc">Conexiones establecidas + qué proceso las tiene. El equivalente al <code style="font-family:var(--font-m)">netstat</code> moderno.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">conexión · lee</span>
+        <div class="what">Solo lo que está a la escucha</div>
+        <code class="cmd">ss -tlnp</code>
+        <p class="desc">Los puertos esperando conexión (servicios abiertos). Si hay uno que no reconocés, algo lo abrió.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">WiFi · lee</span>
+        <div class="what">Redes WiFi guardadas</div>
+        <code class="cmd">nmcli connection show</code>
+        <p class="desc">NetworkManager lista tus conexiones guardadas. El <code style="font-family:var(--font-m)">nmcli</code> de Linux equivale al <code style="font-family:var(--font-m)">netsh wlan</code> de Windows.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HONEYPOT ============ -->
+  <section class="block hp">
+    <div class="bhead"><span class="dot"></span><h2>Honeypot</h2><span class="btag">Cowrie · Heralding</span></div>
+    <p class="bsub">Los comandos de arriba te dicen <b>quién tocó la puerta</b>. El honeypot es una trampa donde el atacante <i>cree que entró</i> y vos grabás <b>lo que hace</b>: Cowrie registra cada comando que tipea; Heralding, con qué usuario y contraseña ataca.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="pill alert">antes de montar</span>
+        <div class="what">Mover tu SSH real primero</div>
+        <code class="cmd">sudo nano /etc/ssh/sshd_config   # Port 2222
+sudo systemctl restart ssh</code>
+        <p class="desc">Cambiá el puerto de TU acceso real antes de activar el honeypot, para no quedarte afuera. El señuelo se queda con el puerto 22, donde pegan los ataques.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">concepto</span>
+        <div class="what">Qué es Cowrie</div>
+        <code class="cmd"># shell SSH falsa que registra todo</code>
+        <p class="desc">Un señuelo: le da al atacante una terminal de mentira, aislada de tu sistema real, y anota todo lo que hace.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">evento</span>
+        <div class="what">Alguien se conectó a la trampa</div>
+        <code class="cmd">cowrie.session.connect</code>
+        <p class="desc">El evento que marca una sesión nueva en el honeypot. Contar estos te da cuántos cayeron.</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">lo que buscás</span>
+        <div class="what">Cada comando del atacante</div>
+        <code class="cmd">cowrie.command.input</code>
+        <p class="desc"><b>Esto es "ver lo que hace el atacante":</b> cada línea que tipeó. Ahí ves sus intenciones y sus herramientas.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">extraer</span>
+        <div class="what">Sacar los comandos del log</div>
+        <code class="cmd">grep 'cowrie.command.input' cowrie.json | jq -r '.input'</code>
+        <p class="desc">Lee el log JSON de Cowrie y te deja la lista limpia de comandos que escribió el intruso.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">heralding</span>
+        <div class="what">Heralding — honeypot de credenciales</div>
+        <code class="cmd">pip install heralding
+heralding</code>
+        <p class="desc">Complementa a Cowrie: simula varios servicios (SSH, FTP, HTTP, MySQL…) y por cada intento registra el <b>usuario y la contraseña</b> que probaron. Cowrie graba lo que tipean; Heralding, con qué credenciales atacan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MANTENIMIENTO ============ -->
+  <section class="block fix">
+    <div class="bhead"><span class="dot"></span><h2>Mantenimiento rápido</h2><span class="btag">Windows · PowerShell/CMD</span></div>
+    <p class="bsub">No son de seguridad sino de diagnóstico y arreglo: cuando la PC va lenta, la red falla o algo se cuelga.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="pill read">rendimiento</span>
+        <div class="what">¿Qué programa te come la CPU?</div>
+        <code class="cmd">Get-Process | Sort-Object CPU -Descending</code>
+        <p class="desc">Ordena todos los procesos por uso de CPU, de mayor a menor. El de arriba es el que está devorando tu procesador.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">diagnóstico</span>
+        <div class="what">Errores críticos del sistema</div>
+        <code class="cmd">Get-EventLog -LogName System -Newest 20</code>
+        <p class="desc">Los últimos 20 eventos del sistema. Ideal para ver qué falló justo antes de un cuelgue o un reinicio inesperado.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">red</span>
+        <div class="what">Arreglar la red / DNS</div>
+        <code class="cmd">ipconfig /flushdns</code>
+        <p class="desc">Limpia la caché de DNS. Si una web no carga o resuelve mal pero internet anda, esto suele arreglarlo al instante.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">rescate</span>
+        <div class="what">Reiniciar la barra de tareas</div>
+        <code class="cmd">Stop-Process -Name explorer</code>
+        <p class="desc">Reinicia el Explorador de Windows (barra de tareas y escritorio) sin apagar la PC. Suele volver sola; si no, abrís <code style="font-family:var(--font-m)">explorer</code> de nuevo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RELEVAMIENTO DE RED (NetScanner) ============ -->
+  <section class="block net">
+    <div class="bhead"><span class="dot"></span><h2>Relevamiento de red</h2><span class="btag">NetScanner · tu herramienta</span></div>
+    <p class="bsub"><b>NetScanner</b> es tu propia herramienta de análisis de red (TUI en Python, Windows y Linux): WiFi, interfaces, descubrimiento, puertos, tráfico, DNS y enlace de salida. Es el análisis <b>puntual y profundo</b>; esta comandería y los scripts son la vigilancia continua. Estos son los comandos que NetScanner centraliza en su pestaña <b>Comandos (tecla C)</b>.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="pill read">abrir</span>
+        <div class="what">Abrir NetScanner</div>
+        <code class="cmd">cd "C:\Scripts\proyecto netscanner\NetScanner"
+.\iniciar.bat     # Windows
+./iniciar.sh      # Linux</code>
+        <p class="desc">La primera vez crea el entorno solo (1–2 min); después arranca directo. Teclas estilo Norton Commander (F1 ayuda, C comandos).</p>
+      </div>
+      <div class="card">
+        <span class="pill read">red · lee</span>
+        <div class="what">Tabla ARP (vecinos)</div>
+        <code class="cmd">arp -a        # Windows
+ip neigh      # Linux</code>
+        <p class="desc">Quién está en tu segmento de red (IP ↔ MAC).</p>
+      </div>
+      <div class="card">
+        <span class="pill alert">red · barrido</span>
+        <div class="what">¿Quién está en mi WiFi ahora?</div>
+        <code class="cmd"># Windows (PowerShell)
+1..254 | % { (New-Object Net.NetworkInformation.Ping).SendPingAsync("192.168.1.$_",300) } | Out-Null; sleep 1; arp -a
+# Linux
+for i in $(seq 1 254); do ping -c1 -W1 192.168.1.$i >/dev/null & done; wait; ip neigh
+# Mac
+for i in {1..254}; do ping -c1 -t1 192.168.1.$i >/dev/null & done; wait; arp -a</code>
+        <p class="desc">Hace ping a toda la red y lista cada aparato (IP + MAC). Si tu router es <code style="font-family:var(--font-m)">192.168.0.1</code>, cambiá <code style="font-family:var(--font-m)">192.168.1</code> por <code style="font-family:var(--font-m)">192.168.0</code>. Los <b>6 primeros caracteres</b> de la MAC en maclookup.app = el fabricante; tachá tele, consola, celu, notebook. <b>¿Sin fabricante?</b> si el <b>2º carácter es 2, 6, A o E</b> la MAC es aleatoria (celus desde Android 10 / iOS 14) — comparala con la "Dirección WiFi" de tu teléfono. Si un aparato no es de nadie de tu casa, alguien tiene tu clave: <b>cambiá la contraseña</b>, WPA2/WPA3, WPS apagado, y visitas/IoT a la red de invitados.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">red · lee</span>
+        <div class="what">Rutas</div>
+        <code class="cmd">route print   # Windows
+ip route      # Linux</code>
+        <p class="desc">Por dónde sale cada destino.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">red · lee</span>
+        <div class="what">Interfaces</div>
+        <code class="cmd">ipconfig /all # Windows
+ip addr       # Linux</code>
+        <p class="desc">Detalle de cada placa: IP, MAC, DNS, puerta de enlace.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">red · lee</span>
+        <div class="what">Conexiones</div>
+        <code class="cmd">netstat -ano  # Windows
+ss -tunp      # Linux</code>
+        <p class="desc">Conexiones y puertos con el PID dueño.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">red · lee</span>
+        <div class="what">Ping / Traceroute / DNS</div>
+        <code class="cmd">ping &lt;host&gt; · tracert &lt;host&gt; · nslookup &lt;host&gt;   # Win
+ping &lt;host&gt; · traceroute &lt;host&gt; · dig &lt;host&gt;     # Linux</code>
+        <p class="desc">Alcance, ruta salto a salto y resolución de nombres.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <b>Ética y alcance.</b> Toda esta comandería es para <b>tus propios equipos</b> o con autorización (Ley 26.388). El honeypot es defensa: una trampa en <b>tu</b> servidor para quien <b>te</b> ataca — nada de redes falsas ni portales que capturen a terceros.
+  </div>
+
+  <footer>Centinela · hoja de comandos de monitoreo defensivo · Windows + Linux + Honeypot</footer>
+</div>
