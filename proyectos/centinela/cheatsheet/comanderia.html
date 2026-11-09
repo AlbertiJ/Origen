@@ -270,10 +270,26 @@ chrome://password-manager/checkup   (filtradas / repetidas)</code>
         <p class="desc">Los que probaron y erraron. Muchos desde una IP = ataque de diccionario contra tu servidor.</p>
       </div>
       <div class="card">
+        <span class="pill alert">SSH · intrusión</span>
+        <div class="what">Fallidos SSH por journald (Ubuntu moderno)</div>
+        <code class="cmd">journalctl -u ssh --since "today" | grep "Failed password"</code>
+        <p class="desc">En Ubuntu con systemd muchas veces <b>no existe <code style="font-family:var(--font-m)">/var/log/auth.log</code></b>: el registro vive en el diario (journald). Esta es la forma que sí funciona. Cambiá <code style="font-family:var(--font-m)">"today"</code> por <code style="font-family:var(--font-m)">"1 hour ago"</code> o una fecha para acotar.</p>
+      </div>
+      <div class="card">
         <span class="pill read">SSH · lee</span>
         <div class="what">Filtrar el diario, lo más nuevo primero</div>
         <code class="cmd">journalctl -u ssh -g "Accepted publickey" -r</code>
         <p class="desc"><code style="font-family:var(--font-m)">-g</code> busca un texto, <code style="font-family:var(--font-m)">-r</code> ordena del más reciente al más viejo. Control fino del log.</p>
+      </div>
+      <div class="card">
+        <span class="pill read">journalctl · filtros</span>
+        <div class="what">Filtros de journalctl que más se usan</div>
+        <code class="cmd">journalctl -n 20            # últimas 20 líneas
+journalctl -f               # seguir en vivo (tail -f)
+journalctl -p err -b        # errores de este arranque
+journalctl --since "1 hour ago"
+journalctl _COMM=sudo       # todo lo que pasó por sudo</code>
+        <p class="desc"><code style="font-family:var(--font-m)">-n</code> limita, <code style="font-family:var(--font-m)">-f</code> sigue en vivo, <code style="font-family:var(--font-m)">-p err -b</code> filtra por prioridad en el arranque actual, <code style="font-family:var(--font-m)">--since</code> acota por tiempo y <code style="font-family:var(--font-m)">_COMM=sudo</code> filtra por programa. Se combinan: <code style="font-family:var(--font-m)">journalctl -u ssh -p err --since "1 hour ago"</code>.</p>
       </div>
       <div class="card">
         <span class="pill alert">intrusión</span>
