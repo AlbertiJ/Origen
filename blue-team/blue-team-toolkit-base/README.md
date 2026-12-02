@@ -29,3 +29,8 @@ defensivo. Los créditos del concepto y las herramientas originales son de su au
 
 Esta base no contiene datos personales, rutas locales ni credenciales. Las claves que
 aparecen en los ejemplos (detector de secretos) son valores de ejemplo públicos y estándar.
+
+## Licencia
+
+MIT (ver `LICENSE`). La atribución a tudela.dev / Matías Ramírez Tudela (TudelaSec)
+se mantiene como crédito del concepto y las herramientas originales.
